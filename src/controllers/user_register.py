@@ -1,6 +1,7 @@
 from src.models.repositories.interfaces.users_repositories import UsersRepositoryInterface
+from src.controllers.interfaces.user_register import UserRegisterInterface
 
-class UserRegister:
+class UserRegister(UserRegisterInterface):
     def __init__(self, users_repository: UsersRepositoryInterface) -> None:
         self.__users_repository = users_repository
 
