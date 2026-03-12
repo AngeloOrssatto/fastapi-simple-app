@@ -1,5 +1,6 @@
 import pytest
 from .user_register import UserRegister
+from src.errors.types.http_bad_request_error import HttpBadRequestError
 
 class UserRepositoryMock:
     def __init__(self):
@@ -17,7 +18,7 @@ async def test_register_user():
     user_data = {
         'username': 'test_user',
         'age': 30,
-        'uf': 'SP'
+        'uf': 'AC'
     }
 
     response = await user_register.register_user(user_data)
@@ -37,13 +38,13 @@ async def test_register_user_error_uf():
     invalid_uf_user_data = {
         'username': 'test_user',
         'age': 30,
-        'uf': 'S'
+        'uf': 'AB'  # Invalid UF
     }
 
-    with pytest.raises(Exception) as excinfo:
+    with pytest.raises(HttpBadRequestError) as excinfo:
         await user_register.register_user(invalid_uf_user_data)
 
-    assert str(excinfo.value) == 'Invalid UF. UF must be a two-letter abbreviation.'
+    assert str(excinfo.value) == 'Invalid UF. UF must be located in Brazil.'
     assert not user_repository_mock.insert_users_attributes
 
 @pytest.mark.asyncio
@@ -57,7 +58,7 @@ async def test_register_user_error_age():
         'uf': 'SP'
     }
 
-    with pytest.raises(Exception) as excinfo:
+    with pytest.raises(HttpBadRequestError) as excinfo:
         await user_register.register_user(invalid_age_user_data)
     
     assert str(excinfo.value) == 'Invalid age. Age must be between 0 and 120.'
